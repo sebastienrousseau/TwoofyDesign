@@ -82,10 +82,14 @@ def main() -> None:
 
     # 7. Write SHA-256 manifest
     manifest = []
-    for p in sorted((ROOT / "Platforms").rglob("*")):
-        if p.is_file():
-            digest = hashlib.sha256(p.read_bytes()).hexdigest()
-            manifest.append(f"{digest}  {p.relative_to(ROOT).as_posix()}")
+    for folder in ["Platforms", "Sprites"]:
+        folder_path = ROOT / folder
+        if not folder_path.exists():
+            continue
+        for p in sorted(folder_path.rglob("*")):
+            if p.is_file():
+                digest = hashlib.sha256(p.read_bytes()).hexdigest()
+                manifest.append(f"{digest}  {p.relative_to(ROOT).as_posix()}")
     (ROOT / "checksums.sha256").write_text("\n".join(manifest) + "\n")
     print(f"Generated {len(manifest)} design files and checksums.sha256")
 
